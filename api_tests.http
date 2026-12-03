@@ -4,7 +4,7 @@
 ### ========================================
 
 @baseUrl = http://localhost:5000/api
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhZjlmY2ZmM2I0YmY0NWI4MGE4OGNmMSIsImlhdCI6MTc5NDc2ODEzNywiZXhwIjoxNzk3MzYwMTM3fQ.XryAKJvHKwwMDTGVSlSjBZ1Wyzov10rTiJgcgTaRxlM
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGRjMmMxNjUyN2ZkNDIwNGQ2N2YzZiIsImlhdCI6MTc5NjMyNjk1OCwiZXhwIjoxNzk4OTE4OTU4fQ.Wd9xA9VRQZXxz8M-yWBOZRF40iDgtcJXOzpsTGx6_lw
 ### ========================================
 ### AUTHENTICATION TESTS
 ### ========================================
@@ -73,7 +73,7 @@ POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "email": "testuser1@test.com",
+  "email": "testuser3@test.com",
   "password": "password123"
 }
 
@@ -157,7 +157,7 @@ Content-Type: application/json
 
 {
   "type": "direct",
-  "participants": ["6af89b0e344b52779f83c66a"]
+  "participants": ["6af879906d7b97b84497e5ae"]
 }
 
 ### 18. Create Group Conversation (Success)
@@ -217,7 +217,7 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "conversationId": "6af9fd8e3b4bf45b80a88cfa",
+  "conversationId": "6b0dc3806527fd4204d67f4a",
   "text": "Hello from Test User One!"
 }
 
