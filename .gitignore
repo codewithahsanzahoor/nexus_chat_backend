@@ -153,4 +153,9 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
-config.bat
+
+# env files (secrets)
+.env
+.env.*
+!.env.example
+!.example.env

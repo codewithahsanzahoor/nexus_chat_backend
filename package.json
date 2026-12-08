@@ -5,9 +5,9 @@
   "main": "index.ts",
   "type": "module",
   "scripts": {
-    "dev": "node init && NODE_OPTIONS='--experimental-specifier-resolution=node' tsx watch index.ts",
-    "build": "node init && tsc",
-    "start": "node init && node dist/index.js"
+    "dev": "NODE_OPTIONS='--experimental-specifier-resolution=node' tsx watch index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
   },
   "dependencies": {
     "bcrypt": "^5.1.1",
