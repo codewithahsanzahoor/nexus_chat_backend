@@ -7,7 +7,7 @@
 | M0 | Docs + issue list in repo | 0 | ⬜ | — |
 | M1 | Auth & config hardening | 1 | ✅ | 2026-12-28 |
 | M2 | REST API authorization + validation | 2 | ✅ | 2026-12-28 |
-| M3 | Socket.IO auth + membership | 3 | ⬜ | — |
+| M3 | Socket.IO auth + membership | 3 | ✅ | 2026-12-28 |
 | M4 | Frontend session & messaging correctness | 4 | ⬜ | — |
 | M5 | Frontend features (direct chat, unread, typing) | 5 | ⬜ | — |
 | M6 | Gemini proxy (key off client) | 6 | ⬜ | — |
@@ -48,11 +48,11 @@ Issues: SEC-04, SEC-05, BUG-01, BUG-02, BUG-03, BUG-05, BUG-06, BUG-15, BUG-16, 
 
 ### Stage 3 — Socket.IO Security
 Issues: SEC-01, SEC-02, SEC-03
-- [ ] JWT verify on socket handshake
-- [ ] `socket.data.userId` server-set
-- [ ] `join_conversation`: membership check
-- [ ] `send_message`: server-side save + broadcast
-- [ ] `join_user` ignore client userId
+- [x] JWT verify on socket handshake
+- [x] `socket.data.userId` server-set
+- [x] `join_conversation`: membership check
+- [x] `send_message`: server-side save + broadcast
+- [x] `join_user` ignore client userId
 
 ### Stage 4 — Frontend Session & Messaging Correctness
 Issues: BUG-07, BUG-08, BUG-09, BUG-10, BUG-11, BUG-12, BUG-13, BUG-19

@@ -1,7 +1,7 @@
 # Nexus Chat — Project State
 
 > Last Updated: <YYYY-MM-DD>
-> Current Stage: Stage 0 — Initialization
+> Current Stage: Stage 4 — Frontend Session & Messaging Correctness
 > Overall Status: 🟠 In Progress
 
 ## Stack
@@ -41,12 +41,14 @@ text
 - `POST /api/chat/conversations` (protect)
 - `POST /api/chat/messages` (protect) — *no membership check*
 
-### Sockets (no auth)
-- `join_user(userId)` — trusts client
-- `join_conversation(conversationId)` — trusts client
-- `send_message(payload)` — broadcasts client payload
-- `typing` / `stop_typing`
+### Sockets (JWT auth on handshake)
+- `io.use` verifies JWT from `socket.handshake.auth.token` or `Authorization: Bearer` header; sets `socket.data.userId` server-side.
+- `join_user()` — marks user online using `socket.data.userId` (client-supplied userId ignored)
+- `join_conversation(conversationId)` — requires conversation participant
+- `send_message({ conversationId, text })` — server validates, saves `Message`, updates `lastMessageTime`, broadcasts `{ conversationId, message }` as `receive_message`
+- `typing` / `stop_typing` — require participant; emit `{ conversationId, userId }`
 - `disconnect` — updates status, lastSeen
+- `error_msg` — emitted to socket on authz/validation failures
 
 ### Frontend
 - Login/Signup screen
@@ -75,7 +77,7 @@ Frontend (.env): `VITE_API_URL`, `VITE_SOCKET_URL`, `GEMINI_API_KEY`
 - Build: ✅ (tsc + vite build)
 - Tests: ❌ none
 - Docker build: ❌ fails (no lockfile)
-- Socket auth: ❌
+- Socket auth: ✅
 - REST authz: ❌
 ## Changelog
 
@@ -99,3 +101,11 @@ Frontend (.env): `VITE_API_URL`, `VITE_SOCKET_URL`, `GEMINI_API_KEY`
 - BUG-15: `updateProfile` trims `name`, enforces 2-60 chars, and validates `avatar` starts with `http`.
 - BUG-16: `getConversations` sorts by `lastMessageTime: -1`.
 - BUG-17: Added `middleware/errorHandler.ts` (CastError -> 400 "Invalid id", ValidationError -> 400 first message, else 500 "Something went wrong") registered after all routes; controllers now pass errors via `next(error)` instead of leaking `error.message`.
+
+### 2026-12-28 — Stage 3: Socket.IO Authentication & Authorization
+- SEC-01: Added `io.use` handshake middleware — verifies JWT (from `handshake.auth.token` or `Authorization: Bearer` header) against `env.JWT_SECRET`, loads the user, rejects with `Error('Not authorized')` on failure, and sets `socket.data.userId`. All handlers now use `socket.data.userId`; client-sent userId is ignored (`join_user` takes no payload arg).
+- SEC-02: `join_conversation` validates the conversation exists and `socket.data.userId` is a participant before `socket.join`; emits `error_msg: 'Not allowed'` otherwise.
+- SEC-03: `send_message` now accepts `{ conversationId, text }`, validates input, checks membership, saves the `Message` (status `sent`), updates `Conversation.lastMessageTime`, and broadcasts `receive_message` with `{ conversationId, message }` to the room. Client-supplied message objects are never broadcast.
+- `typing`/`stop_typing` also require membership and emit server-side `{ conversationId, userId }`; DB status updates retained.
+- **New socket contract (frontend must be updated in Stage 4):** client must connect with `auth: { token }` (JWT), emit `send_message` with `{ conversationId, text }` only, and render messages from `receive_message`'s `message` field. Current frontend sends a client-built message object and relies on echo — it will break until Stage 4 updates it.
+- REST endpoints unchanged; no schema changes; `tsc` build passes.
