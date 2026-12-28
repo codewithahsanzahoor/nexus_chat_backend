@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | M0 | Docs + issue list in repo | 0 | ⬜ | — |
 | M1 | Auth & config hardening | 1 | ✅ | 2026-12-28 |
-| M2 | REST API authorization + validation | 2 | ⬜ | — |
+| M2 | REST API authorization + validation | 2 | ✅ | 2026-12-28 |
 | M3 | Socket.IO auth + membership | 3 | ⬜ | — |
 | M4 | Frontend session & messaging correctness | 4 | ⬜ | — |
 | M5 | Frontend features (direct chat, unread, typing) | 5 | ⬜ | — |
@@ -35,16 +35,16 @@ Issues: SEC-06, SEC-07, SEC-08, SEC-09, SEC-11, BUG-04, BUG-18
 
 ### Stage 2 — REST Authorization + Validation
 Issues: SEC-04, SEC-05, BUG-01, BUG-02, BUG-03, BUG-05, BUG-06, BUG-15, BUG-16, BUG-17
-- [ ] `getMessages` / `sendMessage`: participant check
-- [ ] `createConversation`: validate participants exist
-- [ ] `getUsers`: return all users (or `?online=true` filter)
-- [ ] `createConversation`: populate response
-- [ ] Input validation (400 not 500)
-- [ ] Duplicate direct conv check
-- [ ] Group name required; direct exactly 2 participants
-- [ ] `updateProfile`: name length/trim validation
-- [ ] Sort by `lastMessageTime` consistently
-- [ ] Central error handler (no raw message leak)
+- [x] `getMessages` / `sendMessage`: participant check
+- [x] `createConversation`: validate participants exist
+- [x] `getUsers`: return all users (or `?online=true` filter)
+- [x] `createConversation`: populate response
+- [x] Input validation (400 not 500)
+- [x] Duplicate direct conv check
+- [x] Group name required; direct exactly 2 participants
+- [x] `updateProfile`: name length/trim validation
+- [x] Sort by `lastMessageTime` consistently
+- [x] Central error handler (no raw message leak)
 
 ### Stage 3 — Socket.IO Security
 Issues: SEC-01, SEC-02, SEC-03

@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import User from '../models/User.js';
 import jwt from 'jsonwebtoken';
 import { AuthRequest } from '../middleware/authMiddleware.js';
@@ -10,7 +10,7 @@ const generateToken = (id: string) => {
   });
 };
 
-export const registerUser = async (req: Request, res: Response): Promise<void> => {
+export const registerUser = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   const { name, email, password } = req.body;
 
   try {
@@ -48,12 +48,12 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
     } else {
       res.status(400).json({ message: 'Invalid user data' });
     }
-  } catch (error: any) {
-    res.status(500).json({ message: error.message });
+  } catch (error) {
+    next(error);
   }
 };
 
-export const loginUser = async (req: Request, res: Response): Promise<void> => {
+export const loginUser = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   const { email, password } = req.body;
 
   try {
@@ -72,29 +72,45 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
     } else {
       res.status(401).json({ message: 'Invalid email or password' });
     }
-  } catch (error: any) {
-    res.status(500).json({ message: error.message });
+  } catch (error) {
+    next(error);
   }
 };
 
-export const getUsers = async (req: AuthRequest, res: Response): Promise<void> => {
+export const getUsers = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const users = await User.find({
-      status: 'online',
-      _id: { $ne: req.user.id }
-    }).select('-password');
+    const filter: any = { _id: { $ne: req.user.id } };
+    if (req.query.online === 'true') {
+      filter.status = 'online';
+    }
+    const users = await User.find(filter).select('-password');
     res.json(users);
-  } catch (error: any) {
-    res.status(500).json({ message: error.message });
+  } catch (error) {
+    next(error);
   }
 };
 
-export const updateProfile = async (req: AuthRequest, res: Response): Promise<void> => {
+export const updateProfile = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
+    const { name, avatar } = req.body;
+
+    if (name !== undefined) {
+      if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 60) {
+        res.status(400).json({ message: 'Name must be between 2 and 60 characters' });
+        return;
+      }
+    }
+    if (avatar !== undefined) {
+      if (typeof avatar !== 'string' || !avatar.startsWith('http')) {
+        res.status(400).json({ message: 'Avatar must be a valid URL' });
+        return;
+      }
+    }
+
     const user = await User.findById(req.user.id);
     if (user) {
-      user.name = req.body.name || user.name;
-      user.avatar = req.body.avatar || user.avatar;
+      if (name !== undefined) user.name = name.trim();
+      if (avatar !== undefined) user.avatar = avatar;
       const updatedUser = await user.save();
       res.json({
         _id: updatedUser._id,
@@ -108,7 +124,7 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
     } else {
       res.status(404).json({ message: 'User not found' });
     }
-  } catch (error: any) {
-    res.status(500).json({ message: error.message });
+  } catch (error) {
+    next(error);
   }
 };

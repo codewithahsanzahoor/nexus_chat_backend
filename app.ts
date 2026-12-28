@@ -5,6 +5,7 @@ import cors from 'cors';
 import authRoutes from './routes/authRoutes.js';
 
 import chatRoutes from './routes/chatRoutes.js';
+import { errorHandler } from './middleware/errorHandler.js';
 import 'dotenv/config';
 
 const app = express();
@@ -28,6 +29,8 @@ app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 
 });
+
+app.use(errorHandler);
 
 
 
