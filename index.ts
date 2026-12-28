@@ -21,6 +21,9 @@ const io = new Server(server, {
 	},
 });
 
+// Expose io to REST controllers (e.g. read-receipt broadcasts)
+app.locals.io = io;
+
 // Map to track user sockets - userId -> Set of socketIds
 const onlineUsers = new Map<string, Set<string>>();
 

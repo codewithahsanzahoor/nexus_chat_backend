@@ -39,7 +39,8 @@ text
 - `GET  /api/chat/conversations` (protect)
 - `GET  /api/chat/messages/:conversationId` (protect) — *no membership check*
 - `POST /api/chat/conversations` (protect)
-- `POST /api/chat/messages` (protect) — *no membership check*
+- `POST /api/chat/messages` (protect)
+- `PUT  /api/chat/messages/:conversationId/read` (protect) — marks others' messages `read`, emits `messages_read` over socket
 
 ### Sockets (JWT auth on handshake)
 - `io.use` verifies JWT from `socket.handshake.auth.token` or `Authorization: Bearer` header; sets `socket.data.userId` server-side.
@@ -109,3 +110,16 @@ Frontend (.env): `VITE_API_URL`, `VITE_SOCKET_URL`, `GEMINI_API_KEY`
 - `typing`/`stop_typing` also require membership and emit server-side `{ conversationId, userId }`; DB status updates retained.
 - **New socket contract (frontend must be updated in Stage 4):** client must connect with `auth: { token }` (JWT), emit `send_message` with `{ conversationId, text }` only, and render messages from `receive_message`'s `message` field. Current frontend sends a client-built message object and relies on echo — it will break until Stage 4 updates it.
 - REST endpoints unchanged; no schema changes; `tsc` build passes.
+
+### 2026-12-28 — Stage 5 (backend portion): Read Receipts
+- FEAT-07 backend: added `PUT /api/chat/messages/:conversationId/read` — validates ObjectId, conversation exists (404), caller is participant (403); `Message.updateMany` sets `status:'read'` on messages from other senders not already read; broadcasts `messages_read { conversationId, userId }` (userId = reader) to the socket room via `app.locals.io`; responds `{ updated }`.
+- `io` is exposed to controllers via `app.locals.io` in `index.ts`.
+- Remaining Stage 5 items (FEAT-01 direct-chat UI, FEAT-06 unread badges, FEAT-07 frontend tick rendering, FEAT-10 auth error display, FEAT-11 theme persistence) are frontend-only; the frontend repo (`nexus_chat_frontend`) is not present in this workspace and must be updated separately.
+
+### 2026-12-28 — Stage 5 (frontend portion): Frontend Features — verified complete
+- FEAT-01: `components/NewChatModal.tsx` + "New Chat" sidebar button; `handleStartDirectChat` POSTs `/chat/conversations` `{type:'direct', participants:[user._id]}`, adds returned conversation if new, activates it.
+- FEAT-06: `chatSlice` `incrementUnread`/`clearUnread`/`markMessagesRead`; `receive_message` increments unread for other senders in inactive conversations; red badge in sidebar; cleared on conversation select.
+- FEAT-07 frontend: `fetchMessages` calls `PUT /chat/messages/:id/read` when incoming messages aren't `read`; `messages_read` socket listener marks messages read; status ticks rendered (`done`/`done_all`).
+- FEAT-10: `auth.error` rendered under submit button; `clearError` on login/signup mode switch.
+- FEAT-11: `theme` initialized from `localStorage` and persisted on change.
+- `vite build` passes.

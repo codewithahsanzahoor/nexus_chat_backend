@@ -150,3 +150,44 @@ export const sendMessage = async (req: AuthRequest, res: Response, next: NextFun
     next(error);
   }
 };
+
+export const markMessagesRead = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  const conversationId = req.params.conversationId as string;
+  try {
+    if (!mongoose.Types.ObjectId.isValid(conversationId)) {
+      res.status(400).json({ message: 'Invalid conversation id' });
+      return;
+    }
+
+    const conv = await Conversation.findById(conversationId);
+    if (!conv) {
+      res.status(404).json({ message: 'Conversation not found' });
+      return;
+    }
+    if (!conv.participants.map((p: any) => p.toString()).includes(req.user.id)) {
+      res.status(403).json({ message: 'You are not a participant of this conversation' });
+      return;
+    }
+
+    const result = await Message.updateMany(
+      {
+        conversationId: conv._id,
+        senderId: { $ne: req.user.id },
+        status: { $ne: 'read' }
+      },
+      { status: 'read' }
+    );
+
+    const io = req.app.locals.io;
+    if (io) {
+      io.to(conversationId).emit('messages_read', {
+        conversationId,
+        userId: req.user.id,
+      });
+    }
+
+    res.json({ updated: result.modifiedCount });
+  } catch (error) {
+    next(error);
+  }
+};

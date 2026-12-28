@@ -67,11 +67,12 @@ Issues: BUG-07, BUG-08, BUG-09, BUG-10, BUG-11, BUG-12, BUG-13, BUG-19
 
 ### Stage 5 — Frontend Features
 Issues: FEAT-01, FEAT-06, FEAT-07, FEAT-10, FEAT-11
-- [ ] Direct chat creation UI (user list → new conversation)
-- [ ] Unread count badge
-- [ ] Read receipt update (delivered/read)
-- [ ] Show `auth.error` in login UI
-- [ ] Theme persistence (localStorage)
+- [x] FEAT-07 backend: `PUT /api/chat/messages/:conversationId/read` + `messages_read` socket broadcast
+- [x] FEAT-01 Direct chat creation UI (user list → new conversation)
+- [x] FEAT-06 Unread count badge
+- [x] FEAT-07 frontend: call read endpoint on active conv; render status ticks
+- [x] FEAT-10 Show `auth.error` in login UI
+- [x] FEAT-11 Theme persistence (localStorage)
 
 ### Stage 6 — Gemini Proxy
 Issues: SEC-10, FEAT-05
