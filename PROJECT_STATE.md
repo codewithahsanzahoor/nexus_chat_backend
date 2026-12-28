@@ -77,3 +77,13 @@ Frontend (.env): `VITE_API_URL`, `VITE_SOCKET_URL`, `GEMINI_API_KEY`
 - Docker build: ❌ fails (no lockfile)
 - Socket auth: ❌
 - REST authz: ❌
+## Changelog
+
+### 2026-12-28 — Stage 1: Auth & Config Hardening
+- SEC-06: Added `config/env.ts` with fail-fast env validation; `JWT_SECRET` is now required (no `'secret'` fallback) in `authMiddleware` and `authController`.
+- SEC-07: HTTP CORS restricted to `FRONTEND_URL` (default `http://localhost:3000`) with `credentials: true`.
+- SEC-08: Removed `AUTH_API_KEY` reference from `.env` (`.example.env` was already clean).
+- SEC-09: Replaced hardcoded JWT in `api_tests.http` with `PASTE_TOKEN_HERE`; added `*.http` and `nexus-chat-*.txt` to `.gitignore`.
+- SEC-11: `authMiddleware` returns 401 `'User no longer exists'` when the token's user is gone.
+- BUG-04: `registerUser` validates name (>=2 chars), email regex, and password (>=6 chars) with 400 responses.
+- BUG-18: Boot is now async — `await connectDB()` before `server.listen`, `process.exit(1)` on failure.

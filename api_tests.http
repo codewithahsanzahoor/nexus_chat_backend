@@ -4,7 +4,7 @@
 ### ========================================
 
 @baseUrl = http://localhost:5000/api
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMGRjMmMxNjUyN2ZkNDIwNGQ2N2YzZiIsImlhdCI6MTc5NjMyNjk1OCwiZXhwIjoxNzk4OTE4OTU4fQ.Wd9xA9VRQZXxz8M-yWBOZRF40iDgtcJXOzpsTGx6_lw
+@token = PASTE_TOKEN_HERE
 ### ========================================
 ### AUTHENTICATION TESTS
 ### ========================================

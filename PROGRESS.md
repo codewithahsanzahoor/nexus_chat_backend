@@ -5,7 +5,7 @@
 | # | Milestone | Stage | Status | Date |
 |---|---|---|---|---|
 | M0 | Docs + issue list in repo | 0 | ⬜ | — |
-| M1 | Auth & config hardening | 1 | ⬜ | — |
+| M1 | Auth & config hardening | 1 | ✅ | 2026-12-28 |
 | M2 | REST API authorization + validation | 2 | ⬜ | — |
 | M3 | Socket.IO auth + membership | 3 | ⬜ | — |
 | M4 | Frontend session & messaging correctness | 4 | ⬜ | — |
@@ -25,13 +25,13 @@ Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · ⛔ Blocked
 
 ### Stage 1 — Auth & Config Hardening
 Issues: SEC-06, SEC-07, SEC-08, SEC-09, SEC-11, BUG-04, BUG-18
-- [ ] Fail-fast on missing `JWT_SECRET`
-- [ ] Restrict HTTP CORS to `FRONTEND_URL`
-- [ ] Remove `AUTH_API_KEY` from `.example.env` + rotate secrets
-- [ ] Remove hardcoded token from `api_tests.http`
-- [ ] `authMiddleware`: 401 if user deleted
-- [ ] Email regex validation on register
-- [ ] `await connectDB()` before `server.listen`
+- [x] Fail-fast on missing `JWT_SECRET`
+- [x] Restrict HTTP CORS to `FRONTEND_URL`
+- [x] Remove `AUTH_API_KEY` from `.example.env` + rotate secrets
+- [x] Remove hardcoded token from `api_tests.http`
+- [x] `authMiddleware`: 401 if user deleted
+- [x] Email regex validation on register
+- [x] `await connectDB()` before `server.listen`
 
 ### Stage 2 — REST Authorization + Validation
 Issues: SEC-04, SEC-05, BUG-01, BUG-02, BUG-03, BUG-05, BUG-06, BUG-15, BUG-16, BUG-17

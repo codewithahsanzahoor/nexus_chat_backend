@@ -2,17 +2,31 @@ import { Request, Response } from 'express';
 import User from '../models/User.js';
 import jwt from 'jsonwebtoken';
 import { AuthRequest } from '../middleware/authMiddleware.js';
+import { env } from '../config/env.js';
 
 const generateToken = (id: string) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'secret', {
+  return jwt.sign({ id }, env.JWT_SECRET, {
     expiresIn: '30d',
   });
 };
 
 export const registerUser = async (req: Request, res: Response): Promise<void> => {
   const { name, email, password } = req.body;
-  
+
   try {
+    if (typeof name !== 'string' || name.trim().length < 2) {
+      res.status(400).json({ message: 'Name must be at least 2 characters' });
+      return;
+    }
+    if (typeof email !== 'string' || !/^\S+@\S+\.\S+$/.test(email)) {
+      res.status(400).json({ message: 'Invalid email address' });
+      return;
+    }
+    if (typeof password !== 'string' || password.length < 6) {
+      res.status(400).json({ message: 'Password must be at least 6 characters' });
+      return;
+    }
+
     const userExists = await User.findOne({ email });
     if (userExists) {
       res.status(400).json({ message: 'User already exists' });
