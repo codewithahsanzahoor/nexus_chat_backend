@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema({
   avatar: { type: String, default: 'https://picsum.photos/seed/user/200' },
   status: { type: String, enum: ['online', 'offline', 'typing'], default: 'offline' },
   role: { type: String, default: 'Nexus Member' },
+  isBot: { type: Boolean, default: false },
   location: { type: String, default: 'Unknown' },
   lastSeen: { type: Date, default: Date.now }
 }, { timestamps: true });

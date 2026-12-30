@@ -10,7 +10,7 @@
 | M3 | Socket.IO auth + membership | 3 | ✅ | 2026-12-28 |
 | M4 | Frontend session & messaging correctness | 4 | ⬜ | — |
 | M5 | Frontend features (direct chat, unread, typing) | 5 | ⬜ | — |
-| M6 | Gemini proxy (key off client) | 6 | ⬜ | — |
+| M6 | Gemini proxy (key off client) | 6 | ✅ | 2026-12-30 |
 | M7 | Infra hardening + tests | 7 | ⬜ | — |
 
 Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · ⛔ Blocked
@@ -76,10 +76,10 @@ Issues: FEAT-01, FEAT-06, FEAT-07, FEAT-10, FEAT-11
 
 ### Stage 6 — Gemini Proxy
 Issues: SEC-10, FEAT-05
-- [ ] Remove `process.env.API_KEY` define from `vite.config.ts`
-- [ ] Backend `POST /api/ai/chat` proxy with server-side `GEMINI_API_KEY`
-- [ ] Frontend `geminiService` calls backend route
-- [ ] Nexus Bot integration in conversation list
+- [x] Remove `process.env.API_KEY` define from `vite.config.ts`
+- [x] Backend `POST /api/ai/chat` proxy with server-side `GEMINI_API_KEY`
+- [x] Frontend `geminiService` calls backend route
+- [x] Nexus Bot integration in conversation list
 
 ### Stage 7 — Infra + Tests
 Issues: BUG-14, IMP-01..IMP-10

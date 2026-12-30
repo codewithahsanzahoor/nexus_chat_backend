@@ -3,6 +3,7 @@ import User from '../models/User.js';
 import jwt from 'jsonwebtoken';
 import { AuthRequest } from '../middleware/authMiddleware.js';
 import { env } from '../config/env.js';
+import { getOrCreateBot } from './aiController.js';
 
 const generateToken = (id: string) => {
   return jwt.sign({ id }, env.JWT_SECRET, {
@@ -83,6 +84,7 @@ export const getUsers = async (req: AuthRequest, res: Response, next: NextFuncti
     if (req.query.online === 'true') {
       filter.status = 'online';
     }
+    await getOrCreateBot();
     const users = await User.find(filter).select('-password');
     res.json(users);
   } catch (error) {

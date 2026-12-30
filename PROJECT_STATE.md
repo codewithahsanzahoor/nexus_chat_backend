@@ -71,8 +71,8 @@ text
 - **Message**: conversationId, senderId, text, status(sent|delivered|read)
 
 ## Environment Variables
-Backend (.env): `MONGODB_URI`, `PORT`, `JWT_SECRET`, `NODE_ENV`, `FRONTEND_URL`
-Frontend (.env): `VITE_API_URL`, `VITE_SOCKET_URL`, `GEMINI_API_KEY`
+Backend (.env): `MONGODB_URI`, `PORT`, `JWT_SECRET`, `NODE_ENV`, `FRONTEND_URL`, `GEMINI_API_KEY` (server-side only)
+Frontend (.env): `VITE_API_URL`, `VITE_SOCKET_URL`
 
 ## Health
 - Build: ✅ (tsc + vite build)
@@ -123,3 +123,9 @@ Frontend (.env): `VITE_API_URL`, `VITE_SOCKET_URL`, `GEMINI_API_KEY`
 - FEAT-10: `auth.error` rendered under submit button; `clearError` on login/signup mode switch.
 - FEAT-11: `theme` initialized from `localStorage` and persisted on change.
 - `vite build` passes.
+
+### 2026-12-30 — Stage 6: Gemini Proxy (backend portion)
+- SEC-10: `GEMINI_API_KEY` added to backend `.example.env` (server-side only); frontend `vite.config.ts` no longer injects `process.env.API_KEY`/`GEMINI_API_KEY` into the bundle and frontend `.example.env` no longer lists the key.
+- FEAT-05 backend: new `POST /api/ai/chat` (`routes/aiRoutes.ts`, `protect`) → `controllers/aiController.ts` `chatWithBot`. Validates `{ conversationId, prompt }` (400), conversation exists (404) and caller is participant (403), returns 503 if `GEMINI_API_KEY` unset. Calls `@google/genai` (`gemini-2.0-flash`) with the Nexus Bot system instruction and last-10-message history; saves the reply as a real `Message` from the bot user, updates `lastMessageTime`, broadcasts `receive_message` over socket, responds `{ reply, message }`.
+- Nexus Bot: `User.isBot` flag added; `getOrCreateBot()` lazily creates `nexus.bot@nexus.chat` (`isBot: true`, random password, status online). `GET /auth/users` ensures the bot exists so it appears in the frontend user list for direct chats.
+- `tsc` build passes.
