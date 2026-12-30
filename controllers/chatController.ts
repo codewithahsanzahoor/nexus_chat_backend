@@ -145,6 +145,15 @@ export const sendMessage = async (req: AuthRequest, res: Response, next: NextFun
     // Update conversation's lastMessageTime
     await Conversation.findByIdAndUpdate(conv._id, { lastMessageTime: savedMessage.createdAt });
 
+    // Broadcast over socket so participants get it in realtime
+    const io = req.app.locals.io;
+    if (io) {
+      io.to(conversationId).emit('receive_message', {
+        conversationId,
+        message: savedMessage,
+      });
+    }
+
     res.status(201).json(savedMessage);
   } catch (error) {
     next(error);

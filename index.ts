@@ -160,20 +160,10 @@ io.on('connection', (socket) => {
 				mongoose.Types.ObjectId.isValid(conversationId) &&
 				(await isConversationParticipant(conversationId, userId))
 			) {
-				try {
-					await User.findByIdAndUpdate(userId, {
-						status: 'typing',
-					});
-					io.emit('user_status_changed', {
-						userId,
-						status: 'typing',
-					});
-				} catch (err) {
-					console.error('Error updating typing status:', err);
-				}
 				socket.to(conversationId).emit('user_typing', {
 					conversationId,
 					userId,
+					isTyping: true,
 				});
 			}
 		} catch (err) {
@@ -188,17 +178,6 @@ io.on('connection', (socket) => {
 				mongoose.Types.ObjectId.isValid(conversationId) &&
 				(await isConversationParticipant(conversationId, userId))
 			) {
-				try {
-					await User.findByIdAndUpdate(userId, {
-						status: 'online',
-					});
-					io.emit('user_status_changed', {
-						userId,
-						status: 'online',
-					});
-				} catch (err) {
-					console.error('Error updating stop typing status:', err);
-				}
 				socket.to(conversationId).emit('user_stop_typing', {
 					conversationId,
 					userId,
@@ -210,6 +189,15 @@ io.on('connection', (socket) => {
 	});
 
 	socket.on('disconnect', async () => {
+		// Clear typing indicators in rooms this socket had joined
+		socket.rooms.forEach((room) => {
+			if (room !== socket.id) {
+				socket.to(room).emit('user_stop_typing', {
+					conversationId: room,
+					userId,
+				});
+			}
+		});
 		if (userId) {
 			const userSockets = onlineUsers.get(userId);
 			if (userSockets) {
