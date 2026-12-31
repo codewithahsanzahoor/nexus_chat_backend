@@ -4,7 +4,7 @@ import bcrypt from 'bcrypt';
 const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
-  password: { type: String, required: true },
+  password: { type: String, required: true, select: false },
   avatar: { type: String, default: 'https://picsum.photos/seed/user/200' },
   status: { type: String, enum: ['online', 'offline', 'typing'], default: 'offline' },
   role: { type: String, default: 'Nexus Member' },

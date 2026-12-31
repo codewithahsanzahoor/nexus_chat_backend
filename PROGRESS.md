@@ -11,7 +11,7 @@
 | M4 | Frontend session & messaging correctness | 4 | ⬜ | — |
 | M5 | Frontend features (direct chat, unread, typing) | 5 | ⬜ | — |
 | M6 | Gemini proxy (key off client) | 6 | ✅ | 2026-12-30 |
-| M7 | Infra hardening + tests | 7 | ⬜ | — |
+| M7 | Infra hardening + tests | 7 | ✅ | 2026-12-31 |
 
 Status legend: ⬜ Not started · 🟡 In progress · ✅ Done · ⛔ Blocked
 
@@ -83,14 +83,14 @@ Issues: SEC-10, FEAT-05
 
 ### Stage 7 — Infra + Tests
 Issues: BUG-14, IMP-01..IMP-10
-- [ ] Commit `package-lock.json` or change Dockerfile to `npm install`
-- [ ] `helmet`
-- [ ] Rate limiting on auth
-- [ ] Zod validation schemas
-- [ ] `password` field `select: false`
-- [ ] Mongo indexes
-- [ ] Graceful shutdown
-- [ ] Redis socket adapter (optional)
-- [ ] Vitest + supertest smoke tests
-- [ ] Remove unused deps
-- [ ] Mobile responsive sidebar
+- [x] Commit `package-lock.json` (lockfiles tracked; `npm ci` retained in Dockerfile)
+- [x] `helmet`
+- [x] Rate limiting on auth
+- [x] Zod validation schemas
+- [x] `password` field `select: false`
+- [x] Mongo indexes
+- [x] Graceful shutdown
+- [x] Redis socket adapter (optional, `REDIS_URL`)
+- [x] Vitest + supertest smoke tests
+- [x] Remove unused deps
+- [x] Mobile responsive sidebar

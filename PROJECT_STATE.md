@@ -1,7 +1,7 @@
 # Nexus Chat — Project State
 
 > Last Updated: <YYYY-MM-DD>
-> Current Stage: Stage 4 — Frontend Session & Messaging Correctness
+> Current Stage: Stage 7 — Infra Hardening + Tests
 > Overall Status: 🟠 In Progress
 
 ## Stack
@@ -76,8 +76,8 @@ Frontend (.env): `VITE_API_URL`, `VITE_SOCKET_URL`
 
 ## Health
 - Build: ✅ (tsc + vite build)
-- Tests: ❌ none
-- Docker build: ❌ fails (no lockfile)
+- Tests: ✅ vitest + supertest (15 passing, mongodb-memory-server)
+- Docker build: ⚠️ lockfiles committed (`npm ci` valid); docker CLI unavailable in this env to verify
 - Socket auth: ✅
 - REST authz: ❌
 ## Changelog
@@ -129,3 +129,15 @@ Frontend (.env): `VITE_API_URL`, `VITE_SOCKET_URL`
 - FEAT-05 backend: new `POST /api/ai/chat` (`routes/aiRoutes.ts`, `protect`) → `controllers/aiController.ts` `chatWithBot`. Validates `{ conversationId, prompt }` (400), conversation exists (404) and caller is participant (403), returns 503 if `GEMINI_API_KEY` unset. Calls `@google/genai` (`gemini-2.0-flash`) with the Nexus Bot system instruction and last-10-message history; saves the reply as a real `Message` from the bot user, updates `lastMessageTime`, broadcasts `receive_message` over socket, responds `{ reply, message }`.
 - Nexus Bot: `User.isBot` flag added; `getOrCreateBot()` lazily creates `nexus.bot@nexus.chat` (`isBot: true`, random password, status online). `GET /auth/users` ensures the bot exists so it appears in the frontend user list for direct chats.
 - `tsc` build passes.
+
+### 2026-12-31 — Stage 7: Infra Hardening + Tests
+- BUG-14: `package-lock.json` tracked in both repos and regenerated via `npm install`; Dockerfile keeps `npm ci` (builder + runner) and now also copies `validation/`.
+- IMP-01: Added `helmet` — `app.use(helmet())` after `cors`.
+- IMP-02: `express-rate-limit` — `authLimiter` (20 req / 15 min / IP) on `/api/auth`, `apiLimiter` (300 req / 15 min) on all `/api`.
+- IMP-03: Added `zod` + `validation/authSchemas.ts` / `validation/chatSchemas.ts`; controllers use `.safeParse` and return 400 with `issues` array; ad-hoc guards in register/login/updateProfile/createConversation/sendMessage/getMessages/markMessagesRead replaced.
+- IMP-04: `User.password` now `select: false`; `loginUser` uses `.select('+password')`.
+- IMP-05: Indexes — `Message { conversationId:1, createdAt:1 }`, `Conversation { participants:1, lastMessageTime:-1 }`.
+- IMP-06: Graceful shutdown on SIGTERM/SIGINT — closes io, http server, mongoose; force-exits after 10s.
+- IMP-07: Optional `@socket.io/redis-adapter` + `redis` when `REDIS_URL` set (documented in `.example.env`).
+- IMP-08: `vitest` + `supertest` + `mongodb-memory-server`; `tests/{setup,server,auth.test,chat.test}.ts` — 15 tests passing. NOTE: tests spawn the API in a child process because this sandbox blocks same-process loopback TCP (supertest against `app` gets ECONNREFUSED).
+- IMP-09: Removed `node-fetch` (backend dep).

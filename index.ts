@@ -21,6 +21,21 @@ const io = new Server(server, {
 	},
 });
 
+// Optional Redis adapter for multi-instance Socket.IO deployments
+if (process.env.REDIS_URL) {
+	try {
+		const { createClient } = await import('redis');
+		const { createAdapter } = await import('@socket.io/redis-adapter');
+		const pubClient = createClient({ url: process.env.REDIS_URL });
+		const subClient = pubClient.duplicate();
+		await Promise.all([pubClient.connect(), subClient.connect()]);
+		io.adapter(createAdapter(pubClient, subClient));
+		console.log('Socket.IO Redis adapter enabled');
+	} catch (err) {
+		console.error('Failed to attach Redis adapter:', err);
+	}
+}
+
 // Expose io to REST controllers (e.g. read-receipt broadcasts)
 app.locals.io = io;
 
@@ -247,6 +262,34 @@ io.on('connection', (socket) => {
 });
 
 const PORT = env.PORT;
+
+let shuttingDown = false;
+const shutdown = (signal: string) => {
+	if (shuttingDown) return;
+	shuttingDown = true;
+	console.log(`${signal} received, shutting down gracefully...`);
+
+	const forceExit = setTimeout(() => {
+		console.error('Graceful shutdown timed out, forcing exit');
+		process.exit(1);
+	}, 10000);
+	forceExit.unref();
+
+	io.close(() => {
+		server.close(async () => {
+			try {
+				await mongoose.disconnect();
+			} catch (err) {
+				console.error('Error disconnecting MongoDB:', err);
+			}
+			clearTimeout(forceExit);
+			process.exit(0);
+		});
+	});
+};
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
 
 const startServer = async () => {
 	try {

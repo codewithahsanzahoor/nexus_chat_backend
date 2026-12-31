@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { AuthRequest } from '../middleware/authMiddleware.js';
 import { env } from '../config/env.js';
 import { getOrCreateBot } from './aiController.js';
+import { registerSchema, loginSchema, updateProfileSchema } from '../validation/authSchemas.js';
 
 const generateToken = (id: string) => {
   return jwt.sign({ id }, env.JWT_SECRET, {
@@ -12,22 +13,14 @@ const generateToken = (id: string) => {
 };
 
 export const registerUser = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-  const { name, email, password } = req.body;
+  const parsed = registerSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ message: 'Validation failed', issues: parsed.error.issues });
+    return;
+  }
+  const { name, email, password } = parsed.data;
 
   try {
-    if (typeof name !== 'string' || name.trim().length < 2) {
-      res.status(400).json({ message: 'Name must be at least 2 characters' });
-      return;
-    }
-    if (typeof email !== 'string' || !/^\S+@\S+\.\S+$/.test(email)) {
-      res.status(400).json({ message: 'Invalid email address' });
-      return;
-    }
-    if (typeof password !== 'string' || password.length < 6) {
-      res.status(400).json({ message: 'Password must be at least 6 characters' });
-      return;
-    }
-
     const userExists = await User.findOne({ email });
     if (userExists) {
       res.status(400).json({ message: 'User already exists' });
@@ -55,10 +48,15 @@ export const registerUser = async (req: Request, res: Response, next: NextFuncti
 };
 
 export const loginUser = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-  const { email, password } = req.body;
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ message: 'Validation failed', issues: parsed.error.issues });
+    return;
+  }
+  const { email, password } = parsed.data;
 
   try {
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select('+password');
 
     if (user && (await (user as any).matchPassword(password))) {
       res.json({
@@ -94,20 +92,12 @@ export const getUsers = async (req: AuthRequest, res: Response, next: NextFuncti
 
 export const updateProfile = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const { name, avatar } = req.body;
-
-    if (name !== undefined) {
-      if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 60) {
-        res.status(400).json({ message: 'Name must be between 2 and 60 characters' });
-        return;
-      }
+    const parsed = updateProfileSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ message: 'Validation failed', issues: parsed.error.issues });
+      return;
     }
-    if (avatar !== undefined) {
-      if (typeof avatar !== 'string' || !avatar.startsWith('http')) {
-        res.status(400).json({ message: 'Avatar must be a valid URL' });
-        return;
-      }
-    }
+    const { name, avatar } = parsed.data;
 
     const user = await User.findById(req.user.id);
     if (user) {

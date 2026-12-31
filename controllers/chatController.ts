@@ -4,6 +4,7 @@ import Conversation from '../models/Conversation.js';
 import Message from '../models/Message.js';
 import User from '../models/User.js';
 import { AuthRequest } from '../middleware/authMiddleware.js';
+import { createConversationSchema, sendMessageSchema, conversationIdParamSchema } from '../validation/chatSchemas.js';
 
 export const getConversations = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
@@ -18,13 +19,13 @@ export const getConversations = async (req: AuthRequest, res: Response, next: Ne
 };
 
 export const getMessages = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+  const paramParsed = conversationIdParamSchema.safeParse(req.params);
+  if (!paramParsed.success) {
+    res.status(400).json({ message: 'Validation failed', issues: paramParsed.error.issues });
+    return;
+  }
+  const conversationId = paramParsed.data.conversationId;
   try {
-    const conversationId = req.params.conversationId as string;
-    if (!mongoose.Types.ObjectId.isValid(conversationId)) {
-      res.status(400).json({ message: 'Invalid conversation id' });
-      return;
-    }
-
     const conv = await Conversation.findById(conversationId);
     if (!conv) {
       res.status(404).json({ message: 'Conversation not found' });
@@ -46,13 +47,13 @@ export const getMessages = async (req: AuthRequest, res: Response, next: NextFun
 };
 
 export const createConversation = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
-  const { participants, type = 'direct', groupName } = req.body;
+  const parsed = createConversationSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ message: 'Validation failed', issues: parsed.error.issues });
+    return;
+  }
+  const { participants, type, groupName } = parsed.data;
   try {
-    if (type !== 'direct' && type !== 'group') {
-      res.status(400).json({ message: "Conversation type must be 'direct' or 'group'" });
-      return;
-    }
-
     if (!Array.isArray(participants)) {
       res.status(400).json({ message: 'Participants must be an array of user ids' });
       return;
@@ -101,7 +102,7 @@ export const createConversation = async (req: AuthRequest, res: Response, next: 
     const conversation = new Conversation({
       participants: allIds,
       type,
-      groupName: type === 'group' ? groupName.trim() : undefined
+      groupName: type === 'group' && typeof groupName === 'string' ? groupName.trim() : undefined
     });
     await conversation.save();
 
@@ -113,17 +114,13 @@ export const createConversation = async (req: AuthRequest, res: Response, next: 
 };
 
 export const sendMessage = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
-  const { conversationId, text } = req.body;
+  const parsed = sendMessageSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ message: 'Validation failed', issues: parsed.error.issues });
+    return;
+  }
+  const { conversationId, text } = parsed.data;
   try {
-    if (!mongoose.Types.ObjectId.isValid(conversationId)) {
-      res.status(400).json({ message: 'Invalid conversation id' });
-      return;
-    }
-    if (typeof text !== 'string' || text.trim().length === 0) {
-      res.status(400).json({ message: 'Message text is required' });
-      return;
-    }
-
     const conv = await Conversation.findById(conversationId);
     if (!conv) {
       res.status(404).json({ message: 'Conversation not found' });
@@ -161,13 +158,13 @@ export const sendMessage = async (req: AuthRequest, res: Response, next: NextFun
 };
 
 export const markMessagesRead = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
-  const conversationId = req.params.conversationId as string;
+  const paramParsed = conversationIdParamSchema.safeParse(req.params);
+  if (!paramParsed.success) {
+    res.status(400).json({ message: 'Validation failed', issues: paramParsed.error.issues });
+    return;
+  }
+  const conversationId = paramParsed.data.conversationId;
   try {
-    if (!mongoose.Types.ObjectId.isValid(conversationId)) {
-      res.status(400).json({ message: 'Invalid conversation id' });
-      return;
-    }
-
     const conv = await Conversation.findById(conversationId);
     if (!conv) {
       res.status(404).json({ message: 'Conversation not found' });
