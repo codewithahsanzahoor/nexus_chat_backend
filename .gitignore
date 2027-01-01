@@ -161,5 +161,4 @@ vite.config.ts.timestamp-*
 !.example.env
 
 # HTTP client scratch files / packed repo dumps
-*.http
 nexus-chat-*.txt
