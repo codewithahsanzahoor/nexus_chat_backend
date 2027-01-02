@@ -110,6 +110,7 @@ npm start              # node dist/index.js
 | `NODE_ENV` | — | `development` / `production` |
 | `FRONTEND_URL` | ✅ | Allowed CORS origin |
 | `GEMINI_API_KEY` | for bot | Server-side Gemini key — never exposed to clients |
+| `AI_RATE_LIMIT` | — | Max AI chat requests per user per hour (default `30`) |
 | `REDIS_URL` | optional | Enables Socket.IO Redis adapter for multi-instance deploys |
 
 ## Project Structure

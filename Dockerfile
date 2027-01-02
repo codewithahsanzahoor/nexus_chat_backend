@@ -3,17 +3,10 @@ FROM docker.io/library/node:20-alpine AS builder
 
 WORKDIR /app
 
-COPY package*.json ./
+COPY package.json package-lock.json ./
 RUN npm ci
 
-COPY tsconfig.json ./
-COPY index.ts app.ts ./
-COPY config ./config
-COPY controllers ./controllers
-COPY middleware ./middleware
-COPY models ./models
-COPY routes ./routes
-COPY validation ./validation
+COPY . .
 
 RUN npm run build
 
@@ -25,7 +18,7 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=5000
 
-COPY package*.json ./
+COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist

@@ -1,7 +1,11 @@
 node_modules
-dist
 .git
+.gitignore
 .env
 .env.*
 *.log
+dist
+build
+coverage
+.vscode
 api_tests.http
