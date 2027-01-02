@@ -1,17 +1,25 @@
-import { Request, Response } from 'express';
+import { Request, Response, NextFunction } from 'express';
 import User from '../models/User.js';
 import jwt from 'jsonwebtoken';
 import { AuthRequest } from '../middleware/authMiddleware.js';
+import { env } from '../config/env.js';
+import { getOrCreateBot } from './aiController.js';
+import { registerSchema, loginSchema, updateProfileSchema } from '../validation/authSchemas.js';
 
 const generateToken = (id: string) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'secret', {
+  return jwt.sign({ id }, env.JWT_SECRET, {
     expiresIn: '30d',
   });
 };
 
-export const registerUser = async (req: Request, res: Response): Promise<void> => {
-  const { name, email, password } = req.body;
-  
+export const registerUser = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  const parsed = registerSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ message: 'Validation failed', issues: parsed.error.issues });
+    return;
+  }
+  const { name, email, password } = parsed.data;
+
   try {
     const userExists = await User.findOne({ email });
     if (userExists) {
@@ -34,16 +42,21 @@ export const registerUser = async (req: Request, res: Response): Promise<void> =
     } else {
       res.status(400).json({ message: 'Invalid user data' });
     }
-  } catch (error: any) {
-    res.status(500).json({ message: error.message });
+  } catch (error) {
+    next(error);
   }
 };
 
-export const loginUser = async (req: Request, res: Response): Promise<void> => {
-  const { email, password } = req.body;
+export const loginUser = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ message: 'Validation failed', issues: parsed.error.issues });
+    return;
+  }
+  const { email, password } = parsed.data;
 
   try {
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email }).select('+password');
 
     if (user && (await (user as any).matchPassword(password))) {
       res.json({
@@ -58,29 +71,38 @@ export const loginUser = async (req: Request, res: Response): Promise<void> => {
     } else {
       res.status(401).json({ message: 'Invalid email or password' });
     }
-  } catch (error: any) {
-    res.status(500).json({ message: error.message });
+  } catch (error) {
+    next(error);
   }
 };
 
-export const getUsers = async (req: AuthRequest, res: Response): Promise<void> => {
+export const getUsers = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
-    const users = await User.find({
-      status: 'online',
-      _id: { $ne: req.user.id }
-    }).select('-password');
+    const filter: any = { _id: { $ne: req.user.id } };
+    if (req.query.online === 'true') {
+      filter.status = 'online';
+    }
+    await getOrCreateBot();
+    const users = await User.find(filter).select('-password');
     res.json(users);
-  } catch (error: any) {
-    res.status(500).json({ message: error.message });
+  } catch (error) {
+    next(error);
   }
 };
 
-export const updateProfile = async (req: AuthRequest, res: Response): Promise<void> => {
+export const updateProfile = async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
   try {
+    const parsed = updateProfileSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ message: 'Validation failed', issues: parsed.error.issues });
+      return;
+    }
+    const { name, avatar } = parsed.data;
+
     const user = await User.findById(req.user.id);
     if (user) {
-      user.name = req.body.name || user.name;
-      user.avatar = req.body.avatar || user.avatar;
+      if (name !== undefined) user.name = name.trim();
+      if (avatar !== undefined) user.avatar = avatar;
       const updatedUser = await user.save();
       res.json({
         _id: updatedUser._id,
@@ -94,7 +116,7 @@ export const updateProfile = async (req: AuthRequest, res: Response): Promise<vo
     } else {
       res.status(404).json({ message: 'User not found' });
     }
-  } catch (error: any) {
-    res.status(500).json({ message: error.message });
+  } catch (error) {
+    next(error);
   }
 };

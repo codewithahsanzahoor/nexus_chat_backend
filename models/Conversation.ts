@@ -7,4 +7,6 @@ const conversationSchema = new mongoose.Schema({
   lastMessageTime: { type: Date, default: Date.now },
 }, { timestamps: true });
 
+conversationSchema.index({ participants: 1, lastMessageTime: -1 });
+
 export default mongoose.model('Conversation', conversationSchema);

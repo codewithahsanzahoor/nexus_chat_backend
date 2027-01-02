@@ -1,0 +1,70 @@
+### Stage 1 — Auth & Config Hardening
+Issues: SEC-06, SEC-07, SEC-08, SEC-09, SEC-11, BUG-04, BUG-18
+- [ ] Fail-fast on missing `JWT_SECRET`
+- [ ] Restrict HTTP CORS to `FRONTEND_URL`
+- [ ] Remove `AUTH_API_KEY` from `.example.env` + rotate secrets
+- [ ] Remove hardcoded token from `api_tests.http`
+- [ ] `authMiddleware`: 401 if user deleted
+- [ ] Email regex validation on register
+- [ ] `await connectDB()` before `server.listen`
+
+### Stage 2 — REST Authorization + Validation
+Issues: SEC-04, SEC-05, BUG-01, BUG-02, BUG-03, BUG-05, BUG-06, BUG-15, BUG-16, BUG-17
+- [ ] `getMessages` / `sendMessage`: participant check
+- [ ] `createConversation`: validate participants exist
+- [ ] `getUsers`: return all users (or `?online=true` filter)
+- [ ] `createConversation`: populate response
+- [ ] Input validation (400 not 500)
+- [ ] Duplicate direct conv check
+- [ ] Group name required; direct exactly 2 participants
+- [ ] `updateProfile`: name length/trim validation
+- [ ] Sort by `lastMessageTime` consistently
+- [ ] Central error handler (no raw message leak)
+
+### Stage 3 — Socket.IO Security
+Issues: SEC-01, SEC-02, SEC-03
+- [ ] JWT verify on socket handshake
+- [ ] `socket.data.userId` server-set
+- [ ] `join_conversation`: membership check
+- [ ] `send_message`: server-side save + broadcast
+- [ ] `join_user` ignore client userId
+
+### Stage 4 — Frontend Session & Messaging Correctness
+Issues: BUG-07, BUG-08, BUG-09, BUG-10, BUG-11, BUG-12, BUG-13, BUG-19
+- [ ] Send message: local add from REST response + dedupe by `_id`
+- [ ] Re-join rooms on `socket.on('connect')`
+- [ ] Typing emit debounce + stop on send
+- [ ] `SettingsModal` use `user.email`
+- [ ] Logout resets `chatSlice`
+- [ ] Sidebar last message + formatted time
+- [ ] Refresh users on status events for unknown users
+- [ ] Handle unknown user in `user_status_changed`
+
+### Stage 5 — Frontend Features
+Issues: FEAT-01, FEAT-06, FEAT-07, FEAT-10, FEAT-11
+- [ ] Direct chat creation UI (user list → new conversation)
+- [ ] Unread count badge
+- [ ] Read receipt update (delivered/read)
+- [ ] Show `auth.error` in login UI
+- [ ] Theme persistence (localStorage)
+
+### Stage 6 — Gemini Proxy
+Issues: SEC-10, FEAT-05
+- [ ] Remove `process.env.API_KEY` define from `vite.config.ts`
+- [ ] Backend `POST /api/ai/chat` proxy with server-side `GEMINI_API_KEY`
+- [ ] Frontend `geminiService` calls backend route
+- [ ] Nexus Bot integration in conversation list
+
+### Stage 7 — Infra + Tests
+Issues: BUG-14, IMP-01..IMP-10
+- [ ] Commit `package-lock.json` or change Dockerfile to `npm install`
+- [ ] `helmet`
+- [ ] Rate limiting on auth
+- [ ] Zod validation schemas
+- [ ] `password` field `select: false`
+- [ ] Mongo indexes
+- [ ] Graceful shutdown
+- [ ] Redis socket adapter (optional)
+- [ ] Vitest + supertest smoke tests
+- [ ] Remove unused deps
+- [ ] Mobile responsive sidebar

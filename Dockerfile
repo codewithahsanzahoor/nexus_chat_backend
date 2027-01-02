@@ -13,6 +13,7 @@ COPY controllers ./controllers
 COPY middleware ./middleware
 COPY models ./models
 COPY routes ./routes
+COPY validation ./validation
 
 RUN npm run build
 
